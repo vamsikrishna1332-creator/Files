@@ -1,0 +1,22 @@
+name: DRAEVIX Native Kernel
+on:
+  push:
+    branches: [feat/draevix-native-genesis]
+  pull_request:
+    paths: ['DRAEVIX-native/**', '.github/workflows/draevix-native.yml']
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DRAEVIX-native
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: sudo apt-get update && sudo apt-get install -y clang lld binutils make python3
+      - name: Build boot image
+        run: make CC=clang LD=ld.lld AS=clang
+      - uses: actions/upload-artifact@v4
+        with:
+          name: draevix-native-image
+          path: DRAEVIX-native/build/draevix.img
